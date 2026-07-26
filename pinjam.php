@@ -14,6 +14,8 @@ $user_id = $_SESSION['user_id'];
 $periode = isset($_GET['periode']) ? $_GET['periode'] : date("Y-m");
 $tahun = substr($periode, 0, 4);
 $bulan = substr($periode, 5, 2);
+$keyword = isset($_GET['keyword']) ? trim($_GET['keyword']) : '';
+$keyword_sql = mysqli_real_escape_string($conn, $keyword);
 
 // ==========================================
 // LOGIKA TAMBAH DATA PINJAMAN
@@ -70,11 +72,14 @@ if (isset($_POST['edit_pinjam'])) {
 // ==========================================
 
 // Query data pinjam khusus user ini
+$where_pinjam = "WHERE user_id = '$user_id' AND MONTH(tanggal)='$bulan' AND YEAR(tanggal)='$tahun'";
+if ($keyword !== '') {
+    $where_pinjam .= " AND (keterangan LIKE '%$keyword_sql%' OR asal_pinjam LIKE '%$keyword_sql%' OR tanggal LIKE '%$keyword_sql%' OR jumlah LIKE '%$keyword_sql%')";
+}
+
 $query = mysqli_query($conn, "
 SELECT * FROM pinjam
-WHERE user_id = '$user_id'
-AND MONTH(tanggal)='$bulan'
-AND YEAR(tanggal)='$tahun'
+$where_pinjam
 ORDER BY tanggal ASC
 ");
 
@@ -82,9 +87,7 @@ ORDER BY tanggal ASC
 $totalPinjam = mysqli_fetch_assoc(mysqli_query($conn, "
 SELECT SUM(jumlah) AS total
 FROM pinjam
-WHERE user_id = '$user_id'
-AND MONTH(tanggal)='$bulan'
-AND YEAR(tanggal)='$tahun'
+$where_pinjam
 "))['total'] ?? 0;
 
 ?>
@@ -343,9 +346,59 @@ AND YEAR(tanggal)='$tahun'
             color: var(--accent-blue);
         }
 
-        .header h2 {
-            font-size: 24px;
-            font-weight: 600;
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .search-input {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 34px 8px 34px;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            width: 240px;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            transition: color 0.2s;
+            background: transparent;
+            border: none;
+            padding: 2px;
+        }
+
+        .search-clear:hover {
+            color: var(--text-main);
         }
 
         .month-picker {
@@ -761,6 +814,14 @@ AND YEAR(tanggal)='$tahun'
                 <h2>Data Pinjaman</h2>
             </div>
             <form method="GET" class="filter-form">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" name="keyword" id="searchInput" class="search-input"
+                        placeholder="Cari pinjaman..." value="<?= htmlspecialchars($keyword) ?>" autocomplete="off">
+                    <button type="button" id="btnClearSearch" class="search-clear" title="Hapus pencarian">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
                 <input type="month" name="periode" class="month-picker" value="<?= $periode ?>"
                     onchange="this.form.submit()">
             </form>
@@ -994,6 +1055,95 @@ AND YEAR(tanggal)='$tahun'
                 }
             });
         });
+    </script>
+    <script>
+        // Fitur Real-time Search Table Pinjam
+        const searchInput = document.getElementById('searchInput');
+        const btnClearSearch = document.getElementById('btnClearSearch');
+        const tableBody = document.querySelector('.table-container tbody');
+        const tableFooterTotal = document.querySelector('.table-container tfoot td.pinjam-text');
+
+        function filterTable() {
+            if (!searchInput || !tableBody) return;
+            const filter = searchInput.value.toLowerCase().trim();
+            if (btnClearSearch) {
+                btnClearSearch.style.display = filter.length > 0 ? 'block' : 'none';
+            }
+
+            const rows = tableBody.querySelectorAll('tr:not(.no-data-search-row)');
+            let visibleCount = 0;
+            let totalSum = 0;
+
+            rows.forEach(function (row) {
+                if (row.cells.length < 5) return;
+
+                const noText = row.cells[0].textContent.toLowerCase();
+                const tanggalText = row.cells[1].textContent.toLowerCase();
+                const ketText = row.cells[2].textContent.toLowerCase();
+                const asalText = row.cells[3].textContent.toLowerCase();
+                const jumlahText = row.cells[4].textContent.toLowerCase();
+
+                const editBtn = row.querySelector('.btn-action');
+                let rawAmount = 0;
+                if (editBtn) {
+                    const onclickAttr = editBtn.getAttribute('onclick') || '';
+                    const parts = onclickAttr.split(',');
+                    if (parts.length >= 5) {
+                        const lastPart = parts[parts.length - 1].replace(/[^0-9.]/g, '');
+                        rawAmount = parseFloat(lastPart) || 0;
+                    }
+                }
+                if (rawAmount === 0) {
+                    const numStr = row.cells[4].textContent.replace(/[^0-9]/g, '');
+                    rawAmount = parseFloat(numStr) || 0;
+                }
+
+                if (noText.includes(filter) || tanggalText.includes(filter) || ketText.includes(filter) || asalText.includes(filter) || jumlahText.includes(filter)) {
+                    row.style.display = '';
+                    visibleCount++;
+                    totalSum += rawAmount;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            let noDataRow = tableBody.querySelector('.no-data-search-row');
+            if (visibleCount === 0 && rows.length > 0) {
+                if (!noDataRow) {
+                    noDataRow = document.createElement('tr');
+                    noDataRow.className = 'no-data-search-row';
+                    noDataRow.innerHTML = '<td colspan="6" style="text-align: center; padding: 30px;">Tidak ada data pinjaman yang cocok dengan pencarian.</td>';
+                    tableBody.appendChild(noDataRow);
+                } else {
+                    noDataRow.style.display = '';
+                }
+            } else if (noDataRow) {
+                noDataRow.style.display = 'none';
+            }
+
+            if (tableFooterTotal) {
+                tableFooterTotal.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(totalSum);
+            }
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', filterTable);
+            if (searchInput.value.trim() !== '') {
+                if (btnClearSearch) btnClearSearch.style.display = 'block';
+            }
+
+            if (btnClearSearch) {
+                btnClearSearch.addEventListener('click', function () {
+                    searchInput.value = '';
+                    filterTable();
+                    if (window.location.search.includes('keyword=')) {
+                        const url = new URL(window.location.href);
+                        url.searchParams.delete('keyword');
+                        window.location.href = url.toString();
+                    }
+                });
+            }
+        }
     </script>
 </body>
 
