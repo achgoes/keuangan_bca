@@ -15,6 +15,7 @@
   - [`antislop`](./.agents/skills/antislop/SKILL.md)
   - [`bahasa-indonesia`](./.agents/skills/bahasa-indonesia/SKILL.md)
   - [`focused-coding`](./.agents/skills/focused-coding/SKILL.md)
+  - [`unslop`](./.agents/skills/unslop/SKILL.md)
 
 ---
 
