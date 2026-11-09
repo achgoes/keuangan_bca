@@ -1,0 +1,239 @@
+/*
+  MoneyNote Print Stylesheet (export_pdf.php)
+  Selalu menggunakan latar terang agar hemat tinta dan terbaca jelas di kertas.
+  Dimuat setelah bootstrap.min.css dan tailwind.css dengan prefix mn-print.
+*/
+
+:root {
+  --p-ink: #171717;
+  --p-ink-2: #525252;
+  --p-ink-3: #6b6b6b;
+  --p-paper: #ffffff;
+  --p-bg: #fafafa;
+  --p-raised: #f4f4f5;
+  --p-line: rgba(23, 23, 23, 0.1);
+  --p-in: #15803d;
+  --p-out: #dc2626;
+  --p-accent: #33a1fd;
+  --p-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.mn-print {
+  margin: 0;
+  padding: 32px;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font: 400 14px/20px "Geist", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mn-print * {
+  box-sizing: border-box;
+}
+
+.mn-print :where(h1, h2, h3, p) {
+  margin: 0;
+  font-weight: inherit;
+}
+
+.mn-print .mono {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.mn-print-bar {
+  max-width: 900px;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mn-print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--p-line);
+  background: var(--p-paper);
+  color: var(--p-ink);
+  font: 500 14px/1 "Geist", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s var(--p-ease), transform 0.15s var(--p-ease);
+}
+
+.mn-print-btn:hover {
+  border-color: var(--p-ink-3);
+  color: var(--p-ink);
+}
+
+.mn-print-btn:active {
+  transform: scale(0.98);
+}
+
+.mn-print-btn.is-primary {
+  background: var(--p-accent);
+  border-color: transparent;
+  color: #06121f;
+}
+
+.mn-print-btn:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
+@keyframes mn-print-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.mn-print-doc {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px;
+  background: var(--p-paper);
+  border: 1px solid var(--p-line);
+  border-radius: 16px;
+  animation: mn-print-rise 0.5s var(--p-ease) both;
+}
+
+.mn-print-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--p-line);
+}
+
+.mn-print-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mn-print-brand img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.mn-print-info {
+  text-align: right;
+}
+
+.mn-print-info h2 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.mn-print-info p {
+  font-size: 13px;
+  color: var(--p-ink-3);
+}
+
+.mn-print-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  background: var(--p-raised);
+  border-radius: 10px;
+}
+
+.mn-print-meta span {
+  color: var(--p-ink-3);
+}
+
+.mn-print-meta strong {
+  font-weight: 500;
+}
+
+.mn-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+
+.mn-print-table th {
+  padding: 12px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--p-ink-3);
+  border-bottom: 1px solid var(--p-line);
+}
+
+.mn-print-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--p-line);
+  font-size: 13px;
+}
+
+.mn-print-table .col-no { width: 8%; }
+.mn-print-table .col-date { width: 17%; }
+.mn-print-table .col-amt { width: 22%; }
+.mn-print-table .r { text-align: right; }
+
+.mn-print .in { color: var(--p-in); }
+.mn-print .out { color: var(--p-out); }
+.mn-print .dim { color: var(--p-ink-3); }
+
+.mn-print-empty {
+  text-align: center;
+  padding: 32px 12px !important;
+  color: var(--p-ink-3);
+}
+
+.mn-print-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.mn-print-card {
+  padding: 16px;
+  border: 1px solid var(--p-line);
+  border-radius: 12px;
+}
+
+.mn-print-card p {
+  font-size: 13px;
+  color: var(--p-ink-3);
+}
+
+.mn-print-card h3 {
+  margin-top: 8px;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  body.mn-print { padding: 16px; }
+  .mn-print-doc { padding: 20px; }
+  .mn-print-meta, .mn-print-head { flex-direction: column; align-items: flex-start; }
+  .mn-print-info { text-align: left; }
+  .mn-print-summary { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-print-doc { animation: none; }
+  .mn-print-btn { transition: none; }
+}
+
+@media print {
+  body.mn-print { background: #ffffff; padding: 0; }
+  .mn-print-bar { display: none !important; }
+  .mn-print-doc { border: 0; padding: 0; max-width: 100%; animation: none; }
+}
