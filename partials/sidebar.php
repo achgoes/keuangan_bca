@@ -25,8 +25,11 @@ if ($navAdmin) {
 
 <aside class="mn-side" id="mnSide" aria-label="Navigasi utama">
     <div class="mn-brand">
-        <img src="new_logo_fix.png" alt="" width="28" height="28">
-        <span>MoneyNote</span>
+        <div class="mn-brand-l">
+            <span class="mn-brand-logo"><img src="new_logo_fix.png" alt="" width="22" height="22"></span>
+            <span>MoneyNote</span>
+        </div>
+        <span class="mn-brand-badge">Buku kas</span>
     </div>
 
     <nav class="mn-nav">

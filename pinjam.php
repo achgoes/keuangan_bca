@@ -150,7 +150,39 @@ if ($flash === 'success') {
                 </div>
             </header>
 
-            <section class="mn-card mn-tablecard mn-rise mn-d1">
+            <?php
+            $jmlBarisPinjam = mysqli_num_rows($query);
+            $rataPinjam = $jmlBarisPinjam > 0 ? round(((float) $totalPinjam) / $jmlBarisPinjam) : 0;
+            ?>
+            <section class="mn-strip" aria-label="Ringkasan pinjaman">
+                <article class="mn-card mn-kpi is-loan-card mn-rise">
+                    <span class="mn-ic-box is-loan" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Total pinjaman</p>
+                        <p class="mn-fig mn-fig-md is-loan" data-mn-count="<?= (float) $totalPinjam ?>">Rp <?= number_format($totalPinjam, 0, ',', '.'); ?></p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi is-accent-card mn-rise mn-d1">
+                    <span class="mn-ic-box is-accent" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Jumlah catatan</p>
+                        <p class="mn-fig mn-fig-md"><?= $jmlBarisPinjam ?> pinjaman</p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi mn-rise mn-d2">
+                    <span class="mn-ic-box" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Rata-rata pinjaman</p>
+                        <p class="mn-fig mn-fig-md">Rp <?= number_format($rataPinjam, 0, ',', '.'); ?></p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="mn-card mn-tablecard mn-rise mn-d3">
+                <div class="mn-tablebar">
+                    <span class="mn-tablebar-l"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Daftar catatan pinjaman</span>
+                    <span class="mn-tag"><?= $jmlBarisPinjam ?> catatan</span>
+                </div>
                 <div class="mn-tablewrap">
                     <table class="mn-table" id="tabelPinjam">
                         <thead>
@@ -165,7 +197,7 @@ if ($flash === 'success') {
                         </thead>
                         <tbody>
                             <?php
-                            if (mysqli_num_rows($query) > 0) {
+                            if ($jmlBarisPinjam > 0) {
                                 $no = 1;
                                 while ($row = mysqli_fetch_assoc($query)) {
                                     $values = [
@@ -179,8 +211,13 @@ if ($flash === 'success') {
                                     <tr data-row data-amount="<?= (float) $row['jumlah'] ?>">
                                         <td class="mn-fig mn-muted"><?= $no++; ?></td>
                                         <td class="mn-fig"><?= date('d-m-Y', strtotime($row['tanggal'])); ?></td>
-                                        <td><?= htmlspecialchars($row['keterangan']); ?></td>
-                                        <td><span class="mn-tag"><?= htmlspecialchars($row['asal_pinjam']); ?></span></td>
+                                        <td>
+                                            <div class="mn-cell-main">
+                                                <span class="mn-row-ic is-loan" aria-hidden="true"><i class="fa-solid fa-coins"></i></span>
+                                                <span><?= htmlspecialchars($row['keterangan']); ?></span>
+                                            </div>
+                                        </td>
+                                        <td><span class="mn-tag"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><?= htmlspecialchars($row['asal_pinjam']); ?></span></td>
                                         <td class="mn-num is-loan">Rp <?= number_format($row['jumlah'], 0, ',', '.'); ?></td>
                                         <td class="mn-act">
                                             <button type="button" class="mn-btn mn-btn-ghost mn-btn-sm" data-mn-open="#modalEdit"
@@ -195,6 +232,7 @@ if ($flash === 'success') {
                                 ?>
                                 <tr>
                                     <td colspan="6" class="mn-empty">
+                                        <span class="mn-empty-ic" aria-hidden="true"><i class="fa-solid fa-folder-open"></i></span>
                                         <p class="mn-empty-t">Belum ada pinjaman</p>
                                         <p class="mn-empty-s">Catat pinjaman pertama untuk bulan ini</p>
                                     </td>

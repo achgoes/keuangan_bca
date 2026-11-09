@@ -19,8 +19,9 @@ $kode = $_GET['status'] ?? '';
 
         <div class="mn-auth-card mn-rise">
             <div class="mn-auth-brand">
-                <img src="new_logo_fix.png" alt="" width="40" height="40">
+                <span class="mn-brand-logo"><img src="new_logo_fix.png" alt="" width="24" height="24"></span>
                 <span>MoneyNote</span>
+                <span class="mn-brand-badge">Buku kas</span>
             </div>
 
             <h1 class="mn-title">Buat akun</h1>
@@ -36,12 +37,16 @@ $kode = $_GET['status'] ?? '';
             <form action="proses_daftar.php" method="POST">
                 <div class="mn-field">
                     <label for="user">Username</label>
-                    <input type="text" id="user" name="user" class="mn-input" required autofocus autocomplete="username">
+                    <div class="mn-input-wrap">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        <input type="text" id="user" name="user" class="mn-input" required autofocus autocomplete="username" placeholder="Buat username">
+                    </div>
                 </div>
                 <div class="mn-field">
                     <label for="password">Password</label>
-                    <div class="mn-pass">
-                        <input type="password" id="password" name="password" class="mn-input" required autocomplete="new-password">
+                    <div class="mn-pass mn-input-wrap">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        <input type="password" id="password" name="password" class="mn-input" required autocomplete="new-password" placeholder="Buat password">
                         <button type="button" class="mn-icon-btn" data-mn-eye="#password" aria-label="Tampilkan password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                     </div>
                 </div>
@@ -53,7 +58,9 @@ $kode = $_GET['status'] ?? '';
                         <option value="user">User</option>
                     </select>
                 </div>
-                <button type="submit" class="mn-btn mn-btn-primary mn-btn-block">Buat akun</button>
+                <button type="submit" class="mn-btn mn-btn-primary mn-btn-block">
+                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>Buat akun
+                </button>
             </form>
 
             <p class="mn-auth-foot">Sudah punya akun? <a href="index.php">Masuk</a></p>

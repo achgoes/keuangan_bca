@@ -146,7 +146,39 @@ if ($flash === 'success') {
                 </div>
             </header>
 
-            <section class="mn-card mn-tablecard mn-rise mn-d1">
+            <?php
+            $jmlBarisKeluar = mysqli_num_rows($query);
+            $rataKeluar = $jmlBarisKeluar > 0 ? round(((float) $totalKeluar) / $jmlBarisKeluar) : 0;
+            ?>
+            <section class="mn-strip" aria-label="Ringkasan pengeluaran">
+                <article class="mn-card mn-kpi is-out-card mn-rise">
+                    <span class="mn-ic-box is-out" aria-hidden="true"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Total pengeluaran</p>
+                        <p class="mn-fig mn-fig-md is-out" data-mn-count="<?= (float) $totalKeluar ?>">Rp <?= number_format($totalKeluar ?? 0, 0, ',', '.'); ?></p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi is-accent-card mn-rise mn-d1">
+                    <span class="mn-ic-box is-accent" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Jumlah catatan</p>
+                        <p class="mn-fig mn-fig-md"><?= $jmlBarisKeluar ?> transaksi</p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi mn-rise mn-d2">
+                    <span class="mn-ic-box" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Rata-rata per transaksi</p>
+                        <p class="mn-fig mn-fig-md">Rp <?= number_format($rataKeluar, 0, ',', '.'); ?></p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="mn-card mn-tablecard mn-rise mn-d3">
+                <div class="mn-tablebar">
+                    <span class="mn-tablebar-l"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Daftar uang keluar</span>
+                    <span class="mn-tag is-out"><?= $jmlBarisKeluar ?> catatan</span>
+                </div>
                 <div class="mn-tablewrap">
                     <table class="mn-table" id="tabelKeluar">
                         <thead>
@@ -160,7 +192,7 @@ if ($flash === 'success') {
                         </thead>
                         <tbody>
                             <?php
-                            if (mysqli_num_rows($query) > 0) {
+                            if ($jmlBarisKeluar > 0) {
                                 $no = 1;
                                 while ($row = mysqli_fetch_assoc($query)) {
                                     $values = [
@@ -173,8 +205,13 @@ if ($flash === 'success') {
                                     <tr data-row data-amount="<?= (float) $row['uang_keluar'] ?>">
                                         <td class="mn-fig mn-muted"><?= $no++; ?></td>
                                         <td class="mn-fig"><?= date('d-m-Y', strtotime($row['tanggal'])); ?></td>
-                                        <td><?= htmlspecialchars($row['keterangan']); ?></td>
-                                        <td class="mn-num is-out">Rp <?= number_format($row['uang_keluar'], 0, ',', '.'); ?></td>
+                                        <td>
+                                            <div class="mn-cell-main">
+                                                <span class="mn-row-ic is-out" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></span>
+                                                <span><?= htmlspecialchars($row['keterangan']); ?></span>
+                                            </div>
+                                        </td>
+                                        <td class="mn-num is-out">-Rp <?= number_format($row['uang_keluar'], 0, ',', '.'); ?></td>
                                         <td class="mn-act">
                                             <button type="button" class="mn-btn mn-btn-ghost mn-btn-sm" data-mn-open="#modalEdit"
                                                 data-values="<?= htmlspecialchars(json_encode($values), ENT_QUOTES) ?>">
@@ -188,6 +225,7 @@ if ($flash === 'success') {
                                 ?>
                                 <tr>
                                     <td colspan="5" class="mn-empty">
+                                        <span class="mn-empty-ic" aria-hidden="true"><i class="fa-solid fa-folder-open"></i></span>
                                         <p class="mn-empty-t">Belum ada pengeluaran</p>
                                         <p class="mn-empty-s">Tambahkan transaksi pertama untuk bulan ini</p>
                                     </td>

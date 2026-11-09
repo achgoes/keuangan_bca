@@ -156,6 +156,13 @@ $extraHead = '<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>';
 include 'partials/head.php';
 $labelBulan = $teksBulanIni . ' ' . $tahun;
 $labelBulanMinggu = $teksBulanMinggu . ' ' . $tahunMinggu;
+$totalArus = max(1, (float) $totalMasuk + (float) $totalKeluar + (float) $totalPinjam);
+$pctMasuk = (int) round(((float) $totalMasuk / $totalArus) * 100);
+$pctKeluar = (int) round(((float) $totalKeluar / $totalArus) * 100);
+$pctPinjam = (int) round(((float) $totalPinjam / $totalArus) * 100);
+$rasioMasukKeluar = ((float) $totalMasuk + (float) $totalKeluar) > 0
+    ? (int) round(((float) $totalMasuk / ((float) $totalMasuk + (float) $totalKeluar)) * 100)
+    : 50;
 ?>
 
 <body class="mn-app">
@@ -171,7 +178,7 @@ $labelBulanMinggu = $teksBulanMinggu . ' ' . $tahunMinggu;
                     </button>
                     <div>
                         <h1 class="mn-title">Dashboard</h1>
-                        <p class="mn-sub"><?= htmlspecialchars($labelBulan) ?></p>
+                        <p class="mn-sub">Ringkasan arus kas bulan <?= htmlspecialchars($labelBulan) ?></p>
                     </div>
                 </div>
                 <form method="GET" class="mn-tools">
@@ -183,28 +190,63 @@ $labelBulanMinggu = $teksBulanMinggu . ' ' . $tahunMinggu;
 
             <section class="mn-grid mn-grid-stats" aria-label="Ringkasan bulan terpilih">
                 <article class="mn-card mn-pad mn-balance mn-rise">
-                    <p class="mn-stat-label">Saldo terakhir</p>
+                    <svg class="mn-ornament-svg" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                        <circle cx="120" cy="40" r="44" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="120" cy="40" r="70" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 6" />
+                        <circle cx="120" cy="40" r="98" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                    <div class="mn-stat-top">
+                        <p class="mn-stat-label"><span class="mn-dot is-ok"></span>Saldo terakhir</p>
+                        <span class="mn-tag <?= $saldoTerakhir < 0 ? 'is-out' : 'is-admin' ?>">
+                            <?= $saldoTerakhir < 0 ? 'Defisit' : 'Kas aktif' ?>
+                        </span>
+                    </div>
                     <p class="mn-fig mn-fig-xl <?= $saldoTerakhir < 0 ? 'is-out' : '' ?>"
                         data-mn-count="<?= (float) $saldoTerakhir ?>">Rp <?= number_format($saldoTerakhir, 0, ',', '.'); ?></p>
-                    <p class="mn-cap">Kumulatif sampai akhir <?= htmlspecialchars($labelBulan) ?></p>
+                    <progress class="mn-progress" value="<?= $rasioMasukKeluar ?>" max="100" aria-label="Proporsi pemasukan terhadap pengeluaran"></progress>
+                    <div class="mn-stat-foot">
+                        <span class="mn-cap">Kumulatif s.d <?= htmlspecialchars($labelBulan) ?></span>
+                        <span class="mn-fig mn-cap"><?= $rasioMasukKeluar ?>% arus masuk</span>
+                    </div>
                 </article>
 
-                <article class="mn-card mn-pad mn-stat mn-rise mn-d1">
-                    <p class="mn-stat-label"><span class="mn-dot is-in"></span>Pemasukan</p>
-                    <p class="mn-fig mn-fig-lg" data-mn-count="<?= (float) $totalMasuk ?>">Rp <?= number_format($totalMasuk, 0, ',', '.'); ?></p>
-                    <p class="mn-cap"><?= htmlspecialchars($labelBulan) ?></p>
+                <article class="mn-card mn-pad mn-stat is-in-card mn-rise mn-d1">
+                    <div class="mn-stat-top">
+                        <p class="mn-stat-label"><span class="mn-dot is-in"></span>Pemasukan</p>
+                        <span class="mn-ic-box is-in" aria-hidden="true"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                    </div>
+                    <p class="mn-fig mn-fig-lg is-in" data-mn-count="<?= (float) $totalMasuk ?>">Rp <?= number_format($totalMasuk, 0, ',', '.'); ?></p>
+                    <progress class="mn-progress is-in" value="<?= $pctMasuk ?>" max="100" aria-hidden="true"></progress>
+                    <div class="mn-stat-foot">
+                        <span class="mn-cap"><?= htmlspecialchars($labelBulan) ?></span>
+                        <span class="mn-fig mn-cap"><?= $pctMasuk ?>%</span>
+                    </div>
                 </article>
 
-                <article class="mn-card mn-pad mn-stat mn-rise mn-d2">
-                    <p class="mn-stat-label"><span class="mn-dot is-out"></span>Pengeluaran</p>
-                    <p class="mn-fig mn-fig-lg" data-mn-count="<?= (float) $totalKeluar ?>">Rp <?= number_format($totalKeluar, 0, ',', '.'); ?></p>
-                    <p class="mn-cap"><?= htmlspecialchars($labelBulan) ?></p>
+                <article class="mn-card mn-pad mn-stat is-out-card mn-rise mn-d2">
+                    <div class="mn-stat-top">
+                        <p class="mn-stat-label"><span class="mn-dot is-out"></span>Pengeluaran</p>
+                        <span class="mn-ic-box is-out" aria-hidden="true"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                    </div>
+                    <p class="mn-fig mn-fig-lg is-out" data-mn-count="<?= (float) $totalKeluar ?>">Rp <?= number_format($totalKeluar, 0, ',', '.'); ?></p>
+                    <progress class="mn-progress is-out" value="<?= $pctKeluar ?>" max="100" aria-hidden="true"></progress>
+                    <div class="mn-stat-foot">
+                        <span class="mn-cap"><?= htmlspecialchars($labelBulan) ?></span>
+                        <span class="mn-fig mn-cap"><?= $pctKeluar ?>%</span>
+                    </div>
                 </article>
 
-                <article class="mn-card mn-pad mn-stat mn-rise mn-d3">
-                    <p class="mn-stat-label"><span class="mn-dot is-loan"></span>Pinjaman</p>
-                    <p class="mn-fig mn-fig-lg" data-mn-count="<?= (float) $totalPinjam ?>">Rp <?= number_format($totalPinjam, 0, ',', '.'); ?></p>
-                    <p class="mn-cap"><?= htmlspecialchars($labelBulan) ?></p>
+                <article class="mn-card mn-pad mn-stat is-loan-card mn-rise mn-d3">
+                    <div class="mn-stat-top">
+                        <p class="mn-stat-label"><span class="mn-dot is-loan"></span>Pinjaman</p>
+                        <span class="mn-ic-box is-loan" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    </div>
+                    <p class="mn-fig mn-fig-lg is-loan" data-mn-count="<?= (float) $totalPinjam ?>">Rp <?= number_format($totalPinjam, 0, ',', '.'); ?></p>
+                    <progress class="mn-progress is-loan" value="<?= $pctPinjam ?>" max="100" aria-hidden="true"></progress>
+                    <div class="mn-stat-foot">
+                        <span class="mn-cap"><?= htmlspecialchars($labelBulan) ?></span>
+                        <span class="mn-fig mn-cap"><?= $pctPinjam ?>%</span>
+                    </div>
                 </article>
             </section>
 
@@ -215,7 +257,10 @@ $labelBulanMinggu = $teksBulanMinggu . ' ' . $tahunMinggu;
             <section class="mn-grid mn-grid-main">
                 <article class="mn-card mn-pad mn-rise mn-d4">
                     <div class="mn-card-head">
-                        <h2 class="mn-h2">Tren tahun <?= htmlspecialchars($tahun) ?></h2>
+                        <div class="mn-card-title">
+                            <span class="mn-row-ic is-accent" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
+                            <h2 class="mn-h2">Tren tahun <?= htmlspecialchars($tahun) ?></h2>
+                        </div>
                         <?= $legend ?>
                     </div>
                     <div class="mn-chart is-loading" data-mn-chart>
@@ -226,7 +271,10 @@ $labelBulanMinggu = $teksBulanMinggu . ' ' . $tahunMinggu;
 
                 <article class="mn-card mn-pad mn-rise mn-d5">
                     <div class="mn-card-head">
-                        <h2 class="mn-h2">Per minggu</h2>
+                        <div class="mn-card-title">
+                            <span class="mn-row-ic" aria-hidden="true"><i class="fa-solid fa-chart-simple"></i></span>
+                            <h2 class="mn-h2">Per minggu</h2>
+                        </div>
                         <form method="GET" class="mn-tools">
                             <input type="hidden" name="periode" value="<?= htmlspecialchars($periode) ?>">
                             <label for="periode_minggu" class="mn-sr">Pilih bulan</label>
@@ -243,7 +291,10 @@ $labelBulanMinggu = $teksBulanMinggu . ' ' . $tahunMinggu;
 
             <section class="mn-card mn-pad mn-rise mn-d6">
                 <div class="mn-card-head">
-                    <h2 class="mn-h2">Per hari, <?= htmlspecialchars($labelBulanMinggu) ?></h2>
+                    <div class="mn-card-title">
+                        <span class="mn-row-ic" aria-hidden="true"><i class="fa-solid fa-calendar-day"></i></span>
+                        <h2 class="mn-h2">Per hari, <?= htmlspecialchars($labelBulanMinggu) ?></h2>
+                    </div>
                     <?= $legend ?>
                 </div>
                 <div class="mn-chart mn-chart-day is-loading" data-mn-chart>

@@ -1,7 +1,7 @@
 /*
   MoneyNote Dashboard Charts (dashboard.php)
   Membaca data JSON dari elemen #mnChartData dan merender 3 grafik Chart.js.
-  Otomatis memperbarui palet warna saat event mn:theme dipicu.
+  Otomatis memperbarui palet warna dan gradien area saat event mn:theme dipicu.
 */
 (function () {
   'use strict';
@@ -39,11 +39,15 @@
     function v(name) { return s.getPropertyValue(name).trim(); }
     return {
       masuk: v('--mn-in'),
+      masukSoft: v('--mn-in-soft'),
       keluar: v('--mn-out'),
+      keluarSoft: v('--mn-out-soft'),
       pinjam: v('--mn-loan'),
+      pinjamSoft: v('--mn-loan-soft'),
       grid: v('--mn-line'),
       tick: v('--mn-text-3'),
       tip: v('--mn-raised'),
+      card: v('--mn-card'),
       text: v('--mn-text')
     };
   }
@@ -80,7 +84,7 @@
         },
         y: {
           grid: { color: c.grid },
-          border: { display: false },
+          border: { display: false, dash: [4, 4] },
           beginAtZero: true,
           ticks: {
             color: c.tick,
@@ -92,17 +96,30 @@
     };
   }
 
-  function line(label, values, color, quiet) {
+  function areaFill(canvas, softColor) {
+    var ctx = canvas.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, canvas.parentNode.clientHeight || 280);
+    g.addColorStop(0, softColor);
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    return g;
+  }
+
+  function line(canvas, label, values, color, softColor, cardColor, quiet) {
     return {
       label: label,
       data: values,
       borderColor: color,
-      backgroundColor: color,
-      borderWidth: quiet ? 1.5 : 2,
+      backgroundColor: quiet ? 'transparent' : areaFill(canvas, softColor),
+      fill: !quiet,
+      borderWidth: quiet ? 1.75 : 2.25,
       borderDash: quiet ? [4, 4] : [],
-      tension: 0.35,
-      pointRadius: 0,
-      pointHoverRadius: 4,
+      tension: 0.36,
+      pointRadius: quiet ? 0 : 2.5,
+      pointBackgroundColor: cardColor,
+      pointBorderColor: color,
+      pointBorderWidth: 1.75,
+      pointHoverRadius: 5,
+      pointHoverBackgroundColor: color,
       pointHoverBorderWidth: 0
     };
   }
@@ -112,28 +129,31 @@
       label: label,
       data: values,
       backgroundColor: color,
-      borderRadius: 4,
+      borderRadius: 5,
       maxBarThickness: 14
     };
   }
 
   function build(animate) {
     var c = palette();
+    var elYear = document.getElementById('keuanganChart');
+    var elWeek = document.getElementById('weeklyChart');
+    var elDay = document.getElementById('dailyChart');
     charts.forEach(function (ch) { ch.destroy(); });
     charts = [
-      new Chart(document.getElementById('keuanganChart'), {
+      new Chart(elYear, {
         type: 'line',
         data: {
           labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
           datasets: [
-            line('Pemasukan', data.tahunan.masuk, c.masuk),
-            line('Pengeluaran', data.tahunan.keluar, c.keluar),
-            line('Pinjaman', data.tahunan.pinjam, c.pinjam, true)
+            line(elYear, 'Pemasukan', data.tahunan.masuk, c.masuk, c.masukSoft, c.card),
+            line(elYear, 'Pengeluaran', data.tahunan.keluar, c.keluar, c.keluarSoft, c.card),
+            line(elYear, 'Pinjaman', data.tahunan.pinjam, c.pinjam, c.pinjamSoft, c.card, true)
           ]
         },
         options: options(c, animate)
       }),
-      new Chart(document.getElementById('weeklyChart'), {
+      new Chart(elWeek, {
         type: 'bar',
         data: {
           labels: ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4', 'Mgg 5'],
@@ -145,14 +165,14 @@
         },
         options: options(c, animate)
       }),
-      new Chart(document.getElementById('dailyChart'), {
+      new Chart(elDay, {
         type: 'line',
         data: {
           labels: data.harian.labels,
           datasets: [
-            line('Pemasukan', data.harian.masuk, c.masuk),
-            line('Pengeluaran', data.harian.keluar, c.keluar),
-            line('Pinjaman', data.harian.pinjam, c.pinjam, true)
+            line(elDay, 'Pemasukan', data.harian.masuk, c.masuk, c.masukSoft, c.card),
+            line(elDay, 'Pengeluaran', data.harian.keluar, c.keluar, c.keluarSoft, c.card),
+            line(elDay, 'Pinjaman', data.harian.pinjam, c.pinjam, c.pinjamSoft, c.card, true)
           ]
         },
         options: options(c, animate)

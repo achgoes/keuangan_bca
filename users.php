@@ -61,7 +61,51 @@ if ($flash !== '' && isset($pesan[$flash])) {
                 </button>
             </header>
 
-            <section class="mn-card mn-tablecard mn-rise mn-d1">
+            <?php
+            $rowsUsers = [];
+            $jmlAdmin = 0;
+            $jmlRegular = 0;
+            if ($queryUsers && mysqli_num_rows($queryUsers) > 0) {
+                while ($r = mysqli_fetch_assoc($queryUsers)) {
+                    $rowsUsers[] = $r;
+                    if (strtolower($r['role'] ?? '') === 'admin') {
+                        $jmlAdmin++;
+                    } else {
+                        $jmlRegular++;
+                    }
+                }
+            }
+            $totalAkun = count($rowsUsers);
+            ?>
+            <section class="mn-strip" aria-label="Ringkasan akun pengguna">
+                <article class="mn-card mn-kpi is-accent-card mn-rise">
+                    <span class="mn-ic-box is-accent" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Total akun terdaftar</p>
+                        <p class="mn-fig mn-fig-md"><?= $totalAkun ?> akun</p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi is-in-card mn-rise mn-d1">
+                    <span class="mn-ic-box is-in" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Peran Admin</p>
+                        <p class="mn-fig mn-fig-md"><?= $jmlAdmin ?> admin</p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi mn-rise mn-d2">
+                    <span class="mn-ic-box" aria-hidden="true"><i class="fa-solid fa-user-check"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Peran User</p>
+                        <p class="mn-fig mn-fig-md"><?= $jmlRegular ?> pengguna</p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="mn-card mn-tablecard mn-rise mn-d3">
+                <div class="mn-tablebar">
+                    <span class="mn-tablebar-l"><i class="fa-solid fa-address-book" aria-hidden="true"></i>Daftar akun pengguna</span>
+                    <span class="mn-tag is-admin"><?= $totalAkun ?> akun</span>
+                </div>
                 <div class="mn-tablewrap">
                     <table class="mn-table">
                         <thead>
@@ -74,15 +118,21 @@ if ($flash !== '' && isset($pesan[$flash])) {
                         </thead>
                         <tbody>
                             <?php
-                            if ($queryUsers && mysqli_num_rows($queryUsers) > 0) {
+                            if ($totalAkun > 0) {
                                 $no = 1;
-                                while ($row = mysqli_fetch_assoc($queryUsers)) {
+                                foreach ($rowsUsers as $row) {
                                     $isAdminRow = strtolower($row['role']) === 'admin';
                                     $values = ['id' => $row['id'], 'user' => $row['user'], 'role' => $row['role']];
+                                    $inisial = strtoupper(substr((string) $row['user'], 0, 1));
                                     ?>
                                     <tr>
                                         <td class="mn-fig mn-muted"><?= $no++; ?></td>
-                                        <td><?= htmlspecialchars($row['user']); ?></td>
+                                        <td>
+                                            <div class="mn-cell-main">
+                                                <span class="mn-avatar" aria-hidden="true"><?= htmlspecialchars($inisial) ?></span>
+                                                <span><?= htmlspecialchars($row['user']); ?></span>
+                                            </div>
+                                        </td>
                                         <td><span class="mn-tag<?= $isAdminRow ? ' is-admin' : '' ?>"><?= htmlspecialchars(ucfirst($row['role'] ?? 'user')); ?></span></td>
                                         <td class="mn-act">
                                             <div class="mn-row-actions">
@@ -103,6 +153,7 @@ if ($flash !== '' && isset($pesan[$flash])) {
                                 ?>
                                 <tr>
                                     <td colspan="4" class="mn-empty">
+                                        <span class="mn-empty-ic" aria-hidden="true"><i class="fa-solid fa-users-slash"></i></span>
                                         <p class="mn-empty-t">Belum ada pengguna</p>
                                         <p class="mn-empty-s">Tambahkan akun pertama dengan tombol di atas</p>
                                     </td>

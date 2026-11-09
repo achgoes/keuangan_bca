@@ -106,7 +106,38 @@ $toastMsg = '';
                 </div>
             </header>
 
-            <section class="mn-card mn-tablecard mn-rise mn-d1">
+            <?php
+            $jmlBarisRiwayat = mysqli_num_rows($query);
+            ?>
+            <section class="mn-strip" aria-label="Ringkasan riwayat periode terpilih">
+                <article class="mn-card mn-kpi is-in-card mn-rise">
+                    <span class="mn-ic-box is-in" aria-hidden="true"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Uang masuk periode ini</p>
+                        <p class="mn-fig mn-fig-md is-in" data-mn-count="<?= (float) $totalMasuk ?>">Rp <?= number_format($totalMasuk ?? 0, 0, ',', '.'); ?></p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi is-out-card mn-rise mn-d1">
+                    <span class="mn-ic-box is-out" aria-hidden="true"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Uang keluar periode ini</p>
+                        <p class="mn-fig mn-fig-md is-out" data-mn-count="<?= (float) $totalKeluar ?>">Rp <?= number_format($totalKeluar ?? 0, 0, ',', '.'); ?></p>
+                    </div>
+                </article>
+                <article class="mn-card mn-kpi is-accent-card mn-rise mn-d2">
+                    <span class="mn-ic-box is-accent" aria-hidden="true"><i class="fa-solid fa-wallet"></i></span>
+                    <div class="mn-kpi-body">
+                        <p class="mn-stat-label">Sisa uang kumulatif</p>
+                        <p class="mn-fig mn-fig-md <?= $sisaUang < 0 ? 'is-out' : '' ?>" data-mn-count="<?= (float) $sisaUang ?>">Rp <?= number_format($sisaUang, 0, ',', '.'); ?></p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="mn-card mn-tablecard mn-rise mn-d3">
+                <div class="mn-tablebar">
+                    <span class="mn-tablebar-l"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Buku riwayat transaksi</span>
+                    <span class="mn-tag is-admin"><?= $jmlBarisRiwayat ?> catatan</span>
+                </div>
                 <div class="mn-tablewrap">
                     <table class="mn-table" id="tabelRiwayat">
                         <thead>
@@ -120,19 +151,27 @@ $toastMsg = '';
                         </thead>
                         <tbody>
                             <?php
-                            if (mysqli_num_rows($query) > 0) {
+                            if ($jmlBarisRiwayat > 0) {
                                 $no = 1;
                                 while ($row = mysqli_fetch_assoc($query)) {
+                                    $isInRow = $row['uang_masuk'] > 0;
                                     ?>
                                     <tr data-row data-masuk="<?= (float) $row['uang_masuk'] ?>" data-keluar="<?= (float) $row['uang_keluar'] ?>">
                                         <td class="mn-fig mn-muted"><?= $no++; ?></td>
                                         <td class="mn-fig"><?= date('d-m-Y', strtotime($row['tanggal'])); ?></td>
-                                        <td><?= htmlspecialchars($row['keterangan']); ?></td>
+                                        <td>
+                                            <div class="mn-cell-main">
+                                                <span class="mn-row-ic <?= $isInRow ? 'is-in' : 'is-out' ?>" aria-hidden="true">
+                                                    <i class="fa-solid <?= $isInRow ? 'fa-arrow-up' : 'fa-arrow-down' ?>"></i>
+                                                </span>
+                                                <span><?= htmlspecialchars($row['keterangan']); ?></span>
+                                            </div>
+                                        </td>
                                         <td class="mn-num <?= $row['uang_masuk'] > 0 ? 'is-in' : 'mn-muted'; ?>">
-                                            <?= $row['uang_masuk'] > 0 ? "Rp " . number_format($row['uang_masuk'], 0, ',', '.') : "-"; ?>
+                                            <?= $row['uang_masuk'] > 0 ? "+Rp " . number_format($row['uang_masuk'], 0, ',', '.') : "-"; ?>
                                         </td>
                                         <td class="mn-num <?= $row['uang_keluar'] > 0 ? 'is-out' : 'mn-muted'; ?>">
-                                            <?= $row['uang_keluar'] > 0 ? "Rp " . number_format($row['uang_keluar'], 0, ',', '.') : "-"; ?>
+                                            <?= $row['uang_keluar'] > 0 ? "-Rp " . number_format($row['uang_keluar'], 0, ',', '.') : "-"; ?>
                                         </td>
                                     </tr>
                                     <?php
@@ -141,6 +180,7 @@ $toastMsg = '';
                                 ?>
                                 <tr>
                                     <td colspan="5" class="mn-empty">
+                                        <span class="mn-empty-ic" aria-hidden="true"><i class="fa-solid fa-folder-open"></i></span>
                                         <p class="mn-empty-t">Belum ada transaksi</p>
                                         <p class="mn-empty-s">Ubah rentang tanggal untuk melihat periode lain</p>
                                     </td>
